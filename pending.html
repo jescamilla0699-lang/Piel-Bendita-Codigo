@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8" /><title>Pago pendiente</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:40px auto;">
+  <h1>Tu pago quedó pendiente ⏳</h1>
+  <p>Cuando se acredite, te notificaremos por WhatsApp o email.</p>
+  <p><a href="catalogo.html">Volver al catálogo</a></p>
+<script>
+  const qs = new URLSearchParams(location.search);
+  const status = qs.get('status') || 'approved';
+  const paymentId = qs.get('payment_id') || qs.get('collection_id');
+  const prefId = qs.get('preference_id');
+
+  // Limpia carrito al confirmar (success/pending)
+  try { localStorage.removeItem('carrito'); } catch(e) {}
+
+  // Muestra datos básicos en la página (si tienes un <div id="info">)
+  const info = document.getElementById('info');
+  if (info) {
+    info.textContent = `Estado: ${status} | pago: ${paymentId || '-'} | pref: ${prefId || '-'}`;
+  }
+</script>
+
+</body>
+</html>

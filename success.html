@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>¡Pago aprobado!</title>
+  <script>
+    // Si viene clearCart=1, limpiamos carrito
+    if (new URLSearchParams(location.search).get('clearCart') === '1') {
+      localStorage.removeItem('carrito');
+    }
+  </script>
+</head>
+<body style="font-family:sans-serif;max-width:640px;margin:40px auto;">
+  <h1>¡Gracias! Tu pago fue aprobado 🎉</h1>
+  <p>Nos pondremos en contacto para coordinar el envío.</p>
+  <p><a href="catalogo.html">Volver al catálogo</a></p>
+<script>
+  const qs = new URLSearchParams(location.search);
+  const status = qs.get('status') || 'approved';
+  const paymentId = qs.get('payment_id') || qs.get('collection_id');
+  const prefId = qs.get('preference_id');
+
+  // Limpia carrito al confirmar (success/pending)
+  try { localStorage.removeItem('carrito'); } catch(e) {}
+
+  // Muestra datos básicos en la página (si tienes un <div id="info">)
+  const info = document.getElementById('info');
+  if (info) {
+    info.textContent = `Estado: ${status} | pago: ${paymentId || '-'} | pref: ${prefId || '-'}`;
+  }
+</script>
+
+</body>
+</html>

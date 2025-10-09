@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIEL BENDITA</title>
+
+  <!-- PERF: preconexión y fuente -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- PERF: Tailwind vía CDN (para PROD te conviene compilar) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SEO/OG básico (ajusta canonical/og:image a tu dominio real) -->
+  <meta name="description" content="Cosmética natural hecha en México. Tratamientos para melasma, acné, anti‑edad y más. Envíos a todo México.">
+  <link rel="canonical" href="https://pielbendita.example/">
+  <meta property="og:title" content="Piel Bendita — Cosmética Natural">
+  <meta property="og:description" content="Reinventamos la luminosidad con activos botánicos.">
+  <meta property="og:image" content="https://pielbendita.example/og-cover.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- PERF: precargar imagen del hero -->
+  <link rel="preload" as="image" href="FONDOINICIO.png">
+
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: 'Urbanist', sans-serif; background:#fff; color:#000; }
+    .animate-fadeIn { animation: fadeIn .3s ease-in-out; }
+    @keyframes fadeIn { from{opacity:0; transform:scale(0.95)} to{opacity:1; transform:scale(1)} }
+
+    /* Slide del carrito lateral */
+    .cart-panel { transform: translateX(100%); transition: transform .28s ease; will-change: transform; }
+    .cart-panel.open { transform: translateX(0); }
+
+    /* Pellizco del icono */
+    .cart-bounce { animation: cartPinch .22s ease; }
+    @keyframes cartPinch { 0%{transform:scale(1)} 50%{transform:scale(1.25)} 100%{transform:scale(1)} }
+
+    /* Toast minimal y accesible */
+    #toastPB{
+      position:fixed; left:50%; bottom:24px;
+      transform:translateX(-50%) translateY(20px);
+      background:#111; color:#fff; padding:10px 14px;
+      border-radius:999px; font-size:12px; opacity:0;
+      pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+      box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:60;
+    }
+    #toastPB.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* Respeta usuarios con reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-white text-black">
+
+<!-- Header -->
+<header class="flex justify-between items-center px-6 py-4 border-b border-[#dadada]">
+  <h1 class="text-xl font-semibold">Reinventamos la luminosidad</h1>
+  <nav class="space-x-6 text-sm flex items-center">
+    <a href="catalogo.html" class="hover:underline">Catalogo</a>
+    <a href="#" class="hover:underline">About</a>
+    <!-- Icono con badge -->
+    <span id="cartIcon" class="relative inline-block cursor-pointer text-xl" aria-label="Abrir carrito" role="button" tabindex="0">
+      🛒
+      <span id="cartBadge" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full px-1"></span>
+    </span>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="relative bg-cover bg-no-repeat bg-[length:auto_100%] px-8 py-28 text-white" style="background-image:url('FONDOINICIO.png'); background-position:left center;">
+  <div class="absolute inset-0 bg-black/30 z-0"></div>
+  <div class="relative z-10 flex flex-col items-center text-center">
+    <img src="logo.png" alt="Logo Piel Bendita" class="h-40 w-auto mb-1 drop-shadow-lg" fetchpriority="high" decoding="async">
+    <h1 class="text-5xl font-semibold tracking-wide text-white uppercase">Piel Bendita</h1>
+    <p class="mt-3 text-lg text-white italic">Reinventamos la luminosidad</p>
+  </div>
+</section>
+
+<!-- Specials -->
+<section class="grid grid-cols-1 md:grid-cols-2 px-8 py-12 gap-6">
+  <div class="space-y-3">
+    <h3 class="text-lg font-medium">Special Only For You Beautiful</h3>
+    <ul class="text-sm text-[#555555] space-y-2">
+      <li>✔ 20% de descuento en tu primera orden</li>
+      <li>✔ Envío gratis a partir de $60 Purchase</li>
+    </ul>
+    <a href="catalogo.html" class="inline-flex items-center gap-2 text-sm underline underline-offset-4">Compra ahora →</a>
+  </div>
+  <img src="wall inicio.gif" alt="Piel Bendita — rutina saludable de cuidado de la piel" class="rounded shadow" loading="lazy" decoding="async">
+</section>
+
+<!-- Más vendidos -->
+<section class="px-8 py-12 bg-[#f5f5f5]">
+  <h3 class="text-2xl font-semibold mb-8 text-center">Más vendidos</h3>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center items-start">
+    <!-- Producto 1 -->
+    <div class="p-3 rounded-lg transition hover:shadow-lg hover:bg-white flex flex-col items-center space-y-2 min-h-[280px]">
+      <div class="w-44 h-44 flex items-center justify-center">
+        <img src="productos/melasma.png" alt="Tratamiento para Melasma — kit completo" class="max-w-full max-h-full object-contain rounded"
+             loading="lazy" decoding="async" width="176" height="176">
+      </div>
+      <p class="font-medium text-center text-sm">Tratamiento para Melasma</p>
+      <p class="text-xs text-[#555555] mb-1">$2,114 MXN</p>
+      <button type="button"
+        class="text-xs underline text-black hover:text-gray-500"
+        onclick="openFromCard(this)"
+        data-id="kit-melasma"
+        data-images='["productos/melasma.png","productos/melasma-1.png","productos/melasma-2.png","productos/melasma-3.png","productos/melasma-4.png","productos/melasma-5.png","productos/melasma-6.png","productos/melasma-7.png","productos/melasma-8.png","productos/melasma-9.png"]'
+        data-nombre="Tratamiento para Melasma"
+        data-precio="$2,114 MXN"
+        data-precionum="2114"
+        data-descripcion="Rutina premium que despigmenta desde adentro, regenera células y mejora el tono de tu piel de manera natural."
+        data-detalles='[{"label":"Contenido","value":"Sérum, crema Natural Forever, jabón, loción"},{"label":"Origen","value":"México"}]'>
+        Ver detalles
+      </button>
+    </div>
+
+    <!-- Producto 2 -->
+    <div class="p-3 rounded-lg transition hover:shadow-lg hover:bg-white flex flex-col items-center space-y-2 min-h-[280px]">
+      <div class="w-44 h-44 flex items-center justify-center">
+        <img src="productos/bloqueador.jpg.png" alt="Bloqueador orgánico FPS 50" class="max-w-full max-h-full object-contain"
+             loading="lazy" decoding="async" width="176" height="176">
+      </div>
+      <p class="font-medium text-center text-sm">Bloqueador Orgánico</p>
+      <p class="text-xs text-[#555555]">$299 MXN</p>
+      <button type="button"
+        class="text-xs underline text-black hover:text-gray-500"
+        onclick="openFromCard(this)"
+        data-id="bloqueador-fps50"
+        data-images='["productos/bloqueador.jpg.png","productos/bloqueador1.png","productos/bloqueador2.png","productos/bloqueador3.png","productos/bloqueador4.png","productos/bloqueador5.png","productos/bloqueador6.png"]'
+        data-nombre="Bloqueador Orgánico"
+        data-precio="$299 MXN"
+        data-precionum="299"
+        data-descripcion="Protección de amplio espectro con acabado ligero."
+        data-detalles='[{"label":"SPF","value":"50"},{"label":"Origen","value":"México"}]'>
+        Ver detalles
+      </button>
+    </div>
+
+    <!-- Producto 3 -->
+    <div class="p-3 rounded-lg transition hover:shadow-lg hover:bg-white flex flex-col items-center space-y-2 min-h-[280px]">
+      <div class="w-44 h-44 flex items-center justify-center">
+        <img src="productos/moringa.jpg.png" alt="Aceite de Moringa prensado en frío 50 ml" class="max-w-full max-h-full object-contain"
+             loading="lazy" decoding="async" width="176" height="176">
+      </div>
+      <p class="font-medium text-center text-sm">Aceite de Moringa</p>
+      <p class="text-xs text-[#555555]">$249 MXN</p>
+      <button type="button"
+        class="text-xs underline text-black hover:text-gray-500"
+        onclick="openFromCard(this)"
+        data-id="aceite-moringa-50"
+        data-images='["productos/moringa.jpg.png","productos/moringa1.png","productos/moringa2.png","productos/moringa3.png","productos/moringa4.png","productos/moringa5.png","productos/moringa6.png","productos/moringa7.png","productos/moringa8.png"]'
+        data-nombre="Aceite de Moringa"
+        data-precio="$249 MXN"
+        data-precionum="249"
+        data-descripcion="Aceite botánico prensado en frío que nutre y regenera la piel."
+        data-detalles='[{"label":"Formato","value":"50 ml"},{"label":"Origen","value":"México"}]'>
+        Ver detalles
+      </button>
+    </div>
+
+    <!-- Producto 4 -->
+    <div class="p-3 rounded-lg transition hover:shadow-lg hover:bg-white flex flex-col items-center space-y-2 min-h-[280px]">
+      <div class="w-44 h-44 flex items-center justify-center">
+        <img src="productos/naturalforever.jpg.png" alt="Crema Natural Forever 75 ml" class="max-w-full max-h-full object-contain"
+             loading="lazy" decoding="async" width="176" height="176">
+      </div>
+      <p class="font-medium text-center text-sm">Crema Natural Forever</p>
+      <p class="text-xs text-[#555555]">$488 MXN</p>
+      <button type="button"
+        class="text-xs underline text-black hover:text-gray-500"
+        onclick="openFromCard(this)"
+        data-id="natural-forever-75"
+        data-images='["productos/naturalforever.jpg.png","productos/naturalforever1.png","productos/naturalforever2.png","productos/naturalforever3.png","productos/naturalforever4.png","productos/naturalforever5.png","productos/naturalforever6.png","productos/naturalforever7.png","productos/naturalforever8.png"]'
+        data-nombre="Crema Natural Forever"
+        data-precio="$488 MXN"
+        data-precionum="488"
+        data-descripcion="Crema humectante con centella asiática y moringa."
+        data-detalles='[{"label":"Contenido","value":"75 ml"},{"label":"Origen","value":"México"}]'>
+        Ver detalles
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="px-8 py-12 bg-[#f5f5f5]">
+  <h3 class="text-xl font-semibold mb-6 text-center">
+    Clientas reales, historias verdaderas, resultados que hablan por sí solos.
+  </h3>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto text-sm text-[#555555]">
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden border border-gray-300">
+          <img src="productos/mujer1.png" alt="Testimonio Ana Isabel, 34 años, CDMX" class="w-full h-full object-cover" loading="lazy" decoding="async" width="64" height="64">
+        </div>
+        <div>
+          <p class="font-semibold text-[#4d3b35]">Ana Isabel</p>
+          <p class="text-xs text-gray-500">34 años – Ciudad de México</p>
+        </div>
+      </div>
+      <p>Después de probar de todo para el melasma, encontré este tratamiento y en menos de 2 meses ya noté una diferencia. ¡Gracias por devolverme la confianza!</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden border border-gray-300">
+          <img src="productos/mujer2.png" alt="Testimonio Gabriela Torres, 41 años, Guadalajara" class="w-full h-full object-cover" loading="lazy" decoding="async" width="64" height="64">
+        </div>
+        <div>
+          <p class="font-semibold text-[#4d3b35]">Gabriela Torres</p>
+          <p class="text-xs text-gray-500">41 años – Guadalajara</p>
+        </div>
+      </div>
+      <p>Llevaba años luchando con manchas en mi rostro. Este tratamiento fue la única opción natural que realmente me funcionó sin efectos secundarios.</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden border border-gray-300">
+          <img src="productos/mujer3.png" alt="Testimonio Mariela Ruiz, 29 años, Monterrey" class="w-full h-full object-cover" loading="lazy" decoding="async" width="64" height="64">
+        </div>
+        <div>
+          <p class="font-semibold text-[#4d3b35]">Mariela Ruiz</p>
+          <p class="text-xs text-gray-500">29 años – Monterrey</p>
+        </div>
+      </div>
+      <p>Estoy sorprendida con los resultados. Uso el sérum y la crema Natural Forever todos los días, y mi piel nunca se había sentido tan sana y luminosa.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-white text-gray-700 border-t border-gray-200 py-10">
+  <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm"></div>
+  <div class="mt-8 text-center text-xs text-gray-500">© 2025 Piel Bendita · Todos los derechos reservados.</div>
+</footer>
+
+<!-- Botón flotante de WhatsApp -->
+<a href="https://wa.me/5215560051446"
+  class="fixed bottom-5 right-5 z-40 bg-green-500 hover:bg-green-600 text-white rounded-full p-4 shadow-lg transition-transform duration-150 ease-in-out"
+  target="_blank" rel="noopener noreferrer" aria-label="Habla con Aranxa por WhatsApp">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.52 3.48A11.93 11.93 0 0012.03 0C5.39 0 0 5.39 0 12.03c0 2.12.56 4.14 1.63 5.94L0 24l6.2-1.62a11.96 11.96 0 0017.35-10.35c0-3.19-1.24-6.19-3.52-8.55zm-8.5 18.38c-1.9 0-3.76-.5-5.4-1.44l-.39-.23-3.68.96.99-3.58-.25-.37a9.92 9.92 0 01-1.54-5.3c0-5.46 4.44-9.9 9.9-9.9 2.65 0 5.15 1.04 7.02 2.93a9.85 9.85 0 012.89 7.02c0 5.46-4.44 9.9-9.9 9.9zm5.52-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.28-.47-2.44-1.5-.9-.8-1.5-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37 0-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5H7.4c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.1 4.48.71.31 1.26.5 1.69.63.71.23 1.35.2 1.86.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.41-.07-.12-.25-.2-.54-.35z"/>
+  </svg>
+</a>
+
+<!-- Modal con carrusel (GRANDE como catálogo) -->
+<div id="modalProducto" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 backdrop-blur-sm"
+     role="dialog" aria-modal="true" aria-labelledby="modalNombre">
+  <div class="bg-white w-[1100px] max-w-[95vw] p-8 rounded shadow-lg relative animate-fadeIn">
+    <button type="button" onclick="cerrarModal()" class="absolute top-4 right-4 text-xl text-gray-500 hover:text-black" aria-label="Cerrar">✖</button>
+
+    <!-- Carrusel -->
+    <div class="mb-8">
+      <div id="carouselWrap" class="relative mx-auto w-full max-w-[720px] overflow-hidden select-none">
+        <div id="carouselTrack" class="flex transition-transform duration-300 ease-out"><!-- slides --></div>
+
+        <!-- Flechas -->
+        <button type="button" id="prevBtn" aria-label="Anterior"
+                class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 border border-gray-200 rounded-full w-9 h-9 grid place-items-center hover:bg-white">‹</button>
+        <button type="button" id="nextBtn" aria-label="Siguiente"
+                class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 border border-gray-200 rounded-full w-9 h-9 grid place-items-center hover:bg-white">›</button>
+
+        <!-- Dots -->
+        <div id="carouselDots" class="flex justify-center gap-2 mt-3" aria-label="Selector de imagen"></div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="mb-3"><h2 id="modalNombre" class="text-2xl font-semibold"></h2></div>
+    <div class="flex justify-between items-center border-b border-gray-300 pb-3 mb-4">
+      <p id="modalPrecio" class="text-lg font-semibold"></p>
+      <button type="button" id="modalBtnCarrito" class="bg-black text-white px-6 py-2 hover:bg-gray-800 rounded">Comprar</button>
+    </div>
+    <div id="modalDetalles" class="text-sm text-gray-700 mb-6"></div>
+    <p id="modalDescripcion" class="text-gray-600 text-sm leading-relaxed"></p>
+  </div>
+</div>
+
+<!-- Carrito lateral (overlay + panel) -->
+<div id="cartSidebar" class="fixed inset-0 bg-black/50 bg-opacity-40 hidden z-50" aria-hidden="true">
+  <div id="cartPanel" class="absolute right-0 top-0 h-full w-full sm:w-[420px] bg-white shadow-xl flex flex-col cart-panel">
+    <div class="flex justify-between items-center border-b px-6 py-4">
+      <h2 class="text-lg font-semibold">Tu carrito</h2>
+      <button type="button" onclick="toggleCart(false)" class="text-2xl leading-none" aria-label="Cerrar carrito">✖</button>
+    </div>
+    <div id="cartSidebarItems" class="flex-1 overflow-y-auto px-6 py-4 space-y-6"></div>
+    <div class="border-t px-6 py-4">
+      <div class="flex justify-between text-sm mb-2">
+        <span>Subtotal</span><span id="sidebarSubtotal">$0</span>
+      </div>
+      <div class="flex justify-between text-sm mb-2">
+        <span>Envío</span><span>Gratis</span>
+      </div>
+      <div class="flex justify-between font-semibold text-base border-t pt-2">
+        <span>Total</span><span id="sidebarTotal">$0</span>
+      </div>
+      <button type="button" onclick="window.location.href='checkout.html'"
+        class="w-full mt-4 bg-black text-white py-3 font-semibold hover:bg-gray-800 transition">
+        Finalizar compra
+      </button>
+      <button type="button" onclick="vaciarCarrito()"
+        class="w-full mt-3 border border-gray-300 py-3 font-semibold hover:bg-gray-50 transition">
+        Vaciar carrito
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast accesible -->
+<div id="toastPB" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Schema.org Product (ejemplo para Natural Forever; puedes duplicar por producto) -->
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Product",
+  "name":"Crema Natural Forever",
+  "image":["https://pielbendita.example/productos/naturalforever.jpg.png"],
+  "description":"Crema humectante con centella asiática y moringa.",
+  "sku":"natural-forever-75",
+  "brand":{"@type":"Brand","name":"Piel Bendita"},
+  "offers":{
+    "@type":"Offer",
+    "priceCurrency":"MXN",
+    "price":"488",
+    "availability":"https://schema.org/InStock",
+    "url":"https://pielbendita.example/catalogo#natural-forever-75"
+  }
+}
+</script>
+
+<script>
+/* ==================== Utilidades ==================== */
+const MXN = n => (Number(n)||0).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const CART_KEY = 'carrito';
+
+function safeGet(key, fallback){
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function safeSet(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+}
+
+const getCart = ()=> safeGet(CART_KEY, []);
+const setCart = (c)=> safeSet(CART_KEY, c);
+const getCartCount = ()=> getCart().reduce((s,p)=> s + Math.max(1, Number(p.cantidad)||1), 0);
+
+function updateCartBadge(){
+  const b = document.getElementById('cartBadge');
+  if (!b) return;
+  const n = getCartCount();
+  if (n>0){ b.textContent = n; b.classList.remove('hidden'); }
+  else { b.classList.add('hidden'); }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toastPB');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> t.classList.remove('show'), 1600);
+}
+
+/* ==================== Modal Producto ==================== */
+let _slides = []; let _idx = 0; let _currentProduct = null;
+
+function renderCarousel(imgs = []) {
+  const track = document.getElementById('carouselTrack');
+  const dots  = document.getElementById('carouselDots');
+  _slides = imgs.length ? imgs : ['productos/melasma.png'];
+  _idx = 0;
+  track.innerHTML = _slides.map(src =>
+    `<div class="basis-full shrink-0 grid place-items-center">
+       <img src="${src}" class="h-[420px] md:h-[520px] w-auto object-contain" alt="Foto del producto">
+     </div>`).join('');
+  dots.innerHTML = _slides.map((_,i)=>
+    `<button type="button" class="w-2.5 h-2.5 rounded-full ${i===0?'bg-black':'bg-gray-300'}" aria-label="Ir a imagen ${i+1}" onclick="goToSlide(${i})"></button>`
+  ).join('');
+  goToSlide(0); bindCarouselControls();
+}
+
+function goToSlide(n){
+  if(!_slides.length) return;
+  _idx = (n + _slides.length) % _slides.length;
+  document.getElementById('carouselTrack').style.transform = `translateX(-${_idx*100}%)`;
+  [...document.getElementById('carouselDots').children].forEach((d,i)=>{
+    d.classList.toggle('bg-black', i===_idx);
+    d.classList.toggle('bg-gray-300', i!==_idx);
+  });
+}
+
+function bindCarouselControls(){
+  const prev = document.getElementById('prevBtn');
+  const next = document.getElementById('nextBtn');
+  const wrap = document.getElementById('carouselWrap');
+  prev.onclick = ()=> goToSlide(_idx-1);
+  next.onclick = ()=> goToSlide(_idx+1);
+  let sx=0, ex=0;
+  wrap.addEventListener('touchstart', e=> sx = e.touches[0].clientX, {passive:true});
+  wrap.addEventListener('touchend', e=>{
+    ex = e.changedTouches[0].clientX;
+    const dx = ex - sx; if (Math.abs(dx)>40) dx<0 ? goToSlide(_idx+1) : goToSlide(_idx-1);
+  });
+}
+
+/* Trap de foco + teclado en modal */
+let releaseTrap = null, lastFocus = null;
+function trapFocus(container){
+  const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  function onKey(e){
+    const nodes = Array.from(container.querySelectorAll(FOCUSABLE));
+    if (!nodes.length) return;
+    const first = nodes[0], last = nodes[nodes.length-1];
+    if (e.key === 'Tab'){
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+    if (e.key === 'Escape') cerrarModal();
+    if (e.key === 'ArrowLeft') goToSlide(_idx-1);
+    if (e.key === 'ArrowRight') goToSlide(_idx+1);
+  }
+  container.addEventListener('keydown', onKey);
+  return ()=> container.removeEventListener('keydown', onKey);
+}
+
+function abrirModal(imgs, nombre, precio, precioNum, descripcion, detalles, id){
+  const arrImgs = Array.isArray(imgs)? imgs : [imgs];
+  renderCarousel(arrImgs);
+  document.getElementById('modalNombre').innerText = nombre;
+  document.getElementById('modalPrecio').innerText = precio;
+  document.getElementById('modalDescripcion').innerText = descripcion;
+
+  const cont = document.getElementById('modalDetalles'); cont.innerHTML='';
+  (detalles||[]).forEach(d=>{
+    const div = document.createElement('div');
+    div.className = 'flex justify-between border-b border-gray-200 py-1';
+    div.innerHTML = `<span>${d.label}</span><span>${d.value}</span>`;
+    cont.appendChild(div);
+  });
+
+  _currentProduct = {
+    id, nombre, precio: Number(precioNum)||0, imagen: arrImgs[0]||'', descripcion
+  };
+
+  const modal = document.getElementById('modalProducto');
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+
+  // bloquea scroll del fondo y atrapa foco
+  document.documentElement.classList.add('overflow-y-hidden');
+  document.body.classList.add('overflow-y-hidden');
+  lastFocus = document.activeElement;
+  releaseTrap = trapFocus(modal);
+  document.getElementById('modalBtnCarrito').focus();
+
+  // Cerrar al hacer click en el overlay
+  modal.addEventListener('click', (e)=> { if (e.target.id === 'modalProducto') cerrarModal(); }, { once:true });
+
+  // Acción comprar del modal
+  document.getElementById('modalBtnCarrito').onclick = ()=> addToCart(_currentProduct);
+}
+
+function cerrarModal(){
+  const m = document.getElementById('modalProducto');
+  m.classList.add('hidden'); m.classList.remove('flex');
+  document.documentElement.classList.remove('overflow-y-hidden');
+  document.body.classList.remove('overflow-y-hidden');
+  if (releaseTrap) releaseTrap();
+  if (lastFocus) lastFocus.focus();
+  _currentProduct = null;
+}
+
+function openFromCard(el){
+  const images = JSON.parse(el.dataset.images||'[]');
+  const nombre = el.dataset.nombre||'';
+  const precio = el.dataset.precio||'';
+  const precioNum = el.dataset.precionum || (parseInt(String(precio).replace(/\D/g,''),10)||0);
+  const descripcion = el.dataset.descripcion||'';
+  const detalles = JSON.parse(el.dataset.detalles||'[]');
+  const id = el.dataset.id || nombre.trim().toLowerCase().replace(/\s+/g,'-');
+  abrirModal(images, nombre, precio, precioNum, descripcion, detalles, id);
+}
+
+/* ==================== Carrito (lateral) ==================== */
+function addToCart(a,b,c,d,e){
+  // Permite addToCart({id, nombre, precio, imagen, descripcion}) o parámetros sueltos
+  let item = null;
+  if (typeof a === 'object' && a !== null){
+    item = { id: a.id, nombre: a.nombre, precio: Number(a.precio)||0, imagen: a.imagen||'', descripcion: a.descripcion||'', cantidad:1 };
+  } else {
+    item = { id: a, nombre: b, precio: Number(c)||0, imagen: d||'', descripcion: e||'', cantidad:1 };
+  }
+
+  const cart = getCart();
+  const ex = cart.find(p=> p.id === item.id);
+  if (ex) ex.cantidad = (ex.cantidad||1)+1;
+  else cart.push(item);
+  setCart(cart);
+
+  // badge + toast + pellizco
+  updateCartBadge();
+  showToast('Añadido: ' + item.nombre);
+  const icon = document.getElementById('cartIcon');
+  if (icon){ icon.classList.add('cart-bounce'); setTimeout(()=> icon.classList.remove('cart-bounce'), 300); }
+
+  // evento analítico mínimo
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: 'add_to_cart', value: item.precio, currency: 'MXN', item_id: item.id });
+
+  // refresca si el lateral está abierto
+  if (!document.getElementById('cartSidebar').classList.contains('hidden')) renderSidebar();
+}
+
+function renderSidebar(){
+  const cont = document.getElementById('cartSidebarItems');
+  const items = getCart();
+  let subtotal = 0;
+
+  if (!items.length){
+    cont.innerHTML = `<p class="text-gray-500 text-sm">Tu carrito está vacío.</p>`;
+    document.getElementById('sidebarSubtotal').textContent = MXN(0);
+    document.getElementById('sidebarTotal').textContent    = MXN(0);
+    return;
+  }
+
+  cont.innerHTML = items.map((p,i)=>{
+    const qty  = Math.max(1, Number(p.cantidad)||1);
+    const unit = Number(p.precio)||0;
+    const line = unit*qty; subtotal += line;
+    return `
+      <div class="flex gap-4 items-center border-b pb-4">
+        <img src="${p.imagen||''}" alt="${p.nombre||''}" class="w-20 h-20 object-cover rounded bg-gray-100">
+        <div class="flex-1">
+          <p class="font-medium">${p.nombre||''}</p>
+          <p class="text-xs text-gray-500">${p.descripcion||''}</p>
+          <p class="text-xs mt-1">Precio: ${MXN(unit)}</p>
+          <div class="flex items-center mt-1">
+            <button type="button" onclick="cambiarCantidad(${i},-1)" class="px-2 border">-</button>
+            <span class="px-3">${qty}</span>
+            <button type="button" onclick="cambiarCantidad(${i},1)" class="px-2 border">+</button>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="font-semibold">${MXN(line)}</p>
+          <button type="button" onclick="eliminarProducto(${i})" class="text-xs text-red-500">Eliminar</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('sidebarSubtotal').textContent = MXN(subtotal);
+  document.getElementById('sidebarTotal').textContent    = MXN(subtotal);
+}
+
+function cambiarCantidad(index, delta){
+  const c = getCart();
+  if (!c[index]) return;
+  c[index].cantidad = Math.max(1, (Number(c[index].cantidad)||1) + delta);
+  setCart(c); renderSidebar(); updateCartBadge();
+}
+function eliminarProducto(index){
+  const c = getCart(); c.splice(index,1); setCart(c);
+  renderSidebar(); updateCartBadge();
+}
+function vaciarCarrito(){
+  setCart([]); renderSidebar(); updateCartBadge();
+  showToast('Carrito vaciado');
+}
+
+function toggleCart(open = null){
+  const overlay = document.getElementById('cartSidebar');
+  const panel   = document.getElementById('cartPanel');
+  const isHidden = overlay.classList.contains('hidden');
+  const willOpen = open===null ? isHidden : open;
+
+  if (willOpen){
+    renderSidebar(); overlay.classList.remove('hidden');
+    requestAnimationFrame(()=> panel.classList.add('open'));
+  } else {
+    panel.classList.remove('open');
+    setTimeout(()=> overlay.classList.add('hidden'), 250);
+  }
+}
+
+/* ==================== Eventos globales ==================== */
+document.addEventListener('DOMContentLoaded', updateCartBadge);
+
+document.getElementById('cartIcon').addEventListener('click', (e)=>{
+  e.currentTarget.classList.add('cart-bounce');
+  setTimeout(()=> e.currentTarget.classList.remove('cart-bounce'), 300);
+  toggleCart(true);
+});
+// accesibilidad: abrir con Enter
+document.getElementById('cartIcon').addEventListener('keydown', (e)=>{
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCart(true); }
+});
+
+document.getElementById('cartSidebar').addEventListener('click', (e)=>{
+  if (e.target.id === 'cartSidebar') toggleCart(false);
+});
+
+// Cerrar con Escape si modal/carrito están abiertos
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const modal = document.getElementById('modalProducto');
+  const overlay = document.getElementById('cartSidebar');
+  if (modal && !modal.classList.contains('hidden')) cerrarModal();
+  else if (overlay && !overlay.classList.contains('hidden')) toggleCart(false);
+});
+</script>
+
+</body>
+</html>

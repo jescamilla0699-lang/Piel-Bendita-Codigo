@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout | Piel Bendita</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Urbanist', sans-serif; }
+    .is-disabled { opacity:.6; pointer-events:none; }
+  </style>
+</head>
+<body class="bg-white text-black">
+
+  <!-- Header -->
+  <header class="flex justify-between items-center px-8 py-6 border-b border-gray-200">
+    <a href="catalogo.html" class="text-sm text-gray-600 hover:underline">&larr; Volver al Catálogo</a>
+    <h1 class="text-xl font-bold tracking-wide">PIEL BENDITA</h1>
+  </header>
+
+  <main class="grid grid-cols-1 lg:grid-cols-3 gap-10 px-6 md:px-10 py-10 max-w-7xl mx-auto">
+    <!-- Resumen -->
+    <aside class="lg:col-span-1 border rounded-md p-6 shadow-sm h-fit">
+      <h2 class="text-xl font-semibold mb-4">Resumen</h2>
+      <div id="order-items" class="space-y-4"></div>
+      <p id="emptyMsg" class="hidden text-sm text-gray-500">No hay productos en el carrito. <a href="catalogo.html" class="underline">Ir al catálogo</a>.</p>
+
+      <div class="mt-4 space-y-2 text-sm">
+        <div class="flex justify-between"><span>Subtotal</span><span id="subtotal">$0</span></div>
+        <div class="flex justify-between"><span>Envío</span><span>Gratis</span></div>
+        <div class="flex justify-between font-semibold border-t pt-3 text-base">
+          <span>Total</span><span id="total">$0</span>
+        </div>
+      </div>
+
+      <button id="btnWA" class="w-full mt-5 border py-3 font-semibold hover:bg-gray-50 transition">
+        Finalizar por WhatsApp
+      </button>
+
+      <button id="btnPagarMP" class="w-full mt-3 bg-black text-white py-3 font-semibold hover:bg-gray-800 transition">
+        Pagar con Mercado Pago
+      </button>
+    </aside>
+
+    <!-- Datos + Pago -->
+    <section class="lg:col-span-2">
+      <h2 class="text-2xl font-semibold mb-6">Datos de envío y pago</h2>
+
+      <!-- Datos del comprador -->
+      <form id="buyer-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8" novalidate>
+        <div class="md:col-span-2">
+          <label class="text-sm text-gray-600" for="bf_name">Nombre completo</label>
+          <input id="bf_name" class="w-full border rounded px-3 py-2" placeholder="Nombre y apellidos" required />
+        </div>
+        <div>
+          <label class="text-sm text-gray-600" for="bf_email">Email</label>
+          <input id="bf_email" type="email" class="w-full border rounded px-3 py-2" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div>
+          <label class="text-sm text-gray-600" for="bf_phone">Teléfono</label>
+          <input id="bf_phone" class="w-full border rounded px-3 py-2" placeholder="10 dígitos" pattern="\\d{10}" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="text-sm text-gray-600" for="bf_address">Calle y número</label>
+          <input id="bf_address" class="w-full border rounded px-3 py-2" placeholder="Ej. Calle 123, Interior 4" required />
+        </div>
+        <div>
+          <label class="text-sm text-gray-600" for="bf_neighborhood">Colonia</label>
+          <input id="bf_neighborhood" class="w-full border rounded px-3 py-2" placeholder="Colonia" />
+        </div>
+        <div>
+          <label class="text-sm text-gray-600" for="bf_zip">Código Postal</label>
+          <input id="bf_zip" class="w-full border rounded px-3 py-2" placeholder="00000" pattern="\\d{5}" required />
+        </div>
+        <div>
+          <label class="text-sm text-gray-600" for="bf_city">Ciudad</label>
+          <input id="bf_city" class="w-full border rounded px-3 py-2" placeholder="Ciudad" />
+        </div>
+        <div>
+          <label class="text-sm text-gray-600" for="bf_state">Estado</label>
+          <input id="bf_state" class="w-full border rounded px-3 py-2" placeholder="Estado" />
+        </div>
+      </form>
+
+      <!-- Mensaje -->
+      <div class="border rounded-md p-6 text-sm text-gray-600">
+        Tus datos se procesan de forma segura por Mercado Pago.
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-gray-200 text-center text-xs text-gray-500 py-10">
+    <div class="flex justify-center gap-6 mb-4">
+      <a href="#" class="hover:underline">Contacto</a>
+      <a href="#" class="hover:underline">Legal</a>
+      <a href="#" class="hover:underline">Política de Cookies</a>
+    </div>
+    <p>© 2025 Piel Bendita. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- SDK Mercado Pago -->
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+  <script>
+  const WHATSAPP_NUMBER = '5215560051446';
+  const MXN = n => (Number(n)||0).toLocaleString('es-MX',{ style:'currency', currency:'MXN', maximumFractionDigits:0 });
+  const $ = (s, r=document)=> r.querySelector(s);
+  const getCart = ()=> { try{ return JSON.parse(localStorage.getItem('carrito')||'[]'); }catch{return[];} };
+
+  // Render resumen del carrito
+  let subtotal = 0;
+  function renderResumen(){
+    const productos = getCart();
+    const box = $('#order-items');
+    subtotal = 0;
+
+    if (!productos.length){
+      box.innerHTML = '<p class="text-sm text-gray-500">Tu carrito está vacío.</p>';
+      $('#subtotal').textContent = MXN(0);
+      $('#total').textContent = MXN(0);
+      return;
+    }
+
+    box.innerHTML = productos.map(p=>{
+      const qty = Math.max(1, Number(p.cantidad)||1);
+      const unit = Number(p.precio)||0;
+      const line = unit*qty; subtotal+=line;
+      return `
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <img src="${p.imagen||''}" class="w-12 h-12 object-cover rounded bg-gray-100" alt="">
+            <div>
+              <p class="text-sm font-medium">${p.nombre||''}</p>
+              <p class="text-xs text-gray-500">x${qty} · ${MXN(unit)}</p>
+            </div>
+          </div>
+          <div class="text-sm font-semibold">${MXN(line)}</div>
+        </div>`;
+    }).join('');
+    $('#subtotal').textContent = MXN(subtotal);
+    $('#total').textContent = MXN(subtotal);
+  }
+
+  // WhatsApp
+  $('#btnWA').addEventListener('click', ()=>{
+    const productos = getCart();
+    if (!productos.length) return;
+    const buyer = {
+      name: $('#bf_name').value.trim(),
+      email: $('#bf_email').value.trim(),
+      address: $('#bf_address').value.trim(),
+    };
+    if (!buyer.name || !buyer.email) return alert('Completa tu nombre y correo.');
+
+    const lineas = productos.map(p=>`• ${p.nombre} — ${MXN(p.precio)}`).join('%0A');
+    const texto = `Hola, quiero confirmar mi pedido:%0A%0A${lineas}%0A%0ATotal: ${MXN(subtotal)}%0A%0ANombre: ${buyer.name}%0ADirección: ${buyer.address}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${texto}`,'_blank');
+  });
+
+  // Pago con Mercado Pago
+  async function pagarConMercadoPago() {
+    try {
+      const productos = getCart();
+      if (!productos.length) return alert('Tu carrito está vacío.');
+
+      const buyer = {
+        name: $('#bf_name').value.trim(),
+        email: $('#bf_email').value.trim(),
+      };
+      if (!buyer.name || !buyer.email) return alert('Completa nombre y email antes de pagar.');
+
+      // Obtener Public Key desde /api/env
+      const envRes = await fetch('/api/env');
+      const envData = await envRes.json();
+      const publicKey = envData.publicKey;
+      if (!publicKey) throw new Error('No se pudo obtener la clave pública.');
+
+      // Crear preferencia
+      const items = productos.map(p => ({
+        title: p.nombre,
+        quantity: Math.max(1, Number(p.cantidad)||1),
+        unit_price: Number(p.precio)||0
+      }));
+
+      const prefRes = await fetch('/api/mp-preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items, buyer })
+      });
+
+      const prefData = await prefRes.json();
+      if (!prefData.init_point) throw new Error('No se pudo generar la preferencia.');
+
+      // Redirigir al checkout de Mercado Pago
+      window.location.href = prefData.init_point;
+
+    } catch (err) {
+      console.error(err);
+      alert('Error al iniciar el pago. Revisa la consola para más detalles.');
+    }
+  }
+
+  // Eventos
+  document.addEventListener('DOMContentLoaded', renderResumen);
+  $('#btnPagarMP').addEventListener('click', pagarConMercadoPago);
+  </script>
+</body>
+</html>
+

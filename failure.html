@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8" /><title>Pago rechazado</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:40px auto;">
+  <h1>Tu pago fue rechazado ❌</h1>
+  <p>Intenta con otro método de pago o verifica tus datos.</p>
+  <p><a href="carrito.html">Volver al carrito</a></p>
+  <script>
+  const qs = new URLSearchParams(location.search);
+  const status = qs.get('status') || 'approved';
+  const paymentId = qs.get('payment_id') || qs.get('collection_id');
+  const prefId = qs.get('preference_id');
+
+  // Limpia carrito al confirmar (success/pending)
+  try { localStorage.removeItem('carrito'); } catch(e) {}
+
+  // Muestra datos básicos en la página (si tienes un <div id="info">)
+  const info = document.getElementById('info');
+  if (info) {
+    info.textContent = `Estado: ${status} | pago: ${paymentId || '-'} | pref: ${prefId || '-'}`;
+  }
+</script>
+
+</body>
+</html>
